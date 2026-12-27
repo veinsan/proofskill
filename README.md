@@ -6,7 +6,7 @@ A credential issuance and verification service that helps nonformal training org
 
 Certificates from campus units, student associations, laboratories, career centers, and communities are usually PDFs made from a template and shared by email or chat. These organizers have no shared verification channel: a verifier who doubts a certificate has to contact the admin, revocations and corrections spread informally, and comparing the listed skills with a job's requirements is manual work.
 
-ProofSkill records a hash commitment of each credential, its issuer, and its status on a blockchain registry. A verifier opens a link the holder shared and sees whether the credential is intact, issued by an authorized organizer, and still active, without contacting anyone. The verifier can then ask for an AI skill-fit summary, labeled `REKOMENDASI`, for the position they are filling. ([PRD](docs/PRD.md))
+ProofSkill records a hash commitment of each credential, its issuer, and its status on a blockchain registry. A verifier opens a link the holder shared and sees whether the credential is intact, issued by an authorized organizer, and still active, without contacting anyone. The verifier can then ask for an AI skill-fit summary, labeled `REKOMENDASI`, for the position they are filling.
 
 ## Key Features
 
@@ -21,11 +21,9 @@ ProofSkill records a hash commitment of each credential, its issuer, and its sta
 
 Live demo: **https://proofskill-two.vercel.app** (synthetic data, Base Sepolia testnet). API docs: https://proofskill-api.vercel.app/api/v1/docs.
 
-![Landing page](docs/evidence/ui/landing.jpg)
+![Landing page](assets/landing.jpg)
 
-![Verifier result with the REKOMENDASI skill-fit summary](docs/evidence/ui/verifier-skill-fit.jpg)
-
-More portal screenshots, including the revoked, tampered, and unauthorized-issuer results, are in [docs/evidence/ui](docs/evidence/ui/README.md). The deployed architecture is in [docs/figures/arsitektur-deployed.png](docs/figures/arsitektur-deployed.png).
+![Verifier result with the REKOMENDASI skill-fit summary](assets/verifier-skill-fit.jpg)
 
 ## Tech Stack and Rationale
 
@@ -36,7 +34,7 @@ More portal screenshots, including the revoked, tampered, and unauthorized-issue
 | Off-chain data | PostgreSQL 17 (Supabase in production) | Credential data, share links, and the audit log. Supabase hosts the deployed database with Row Level Security on every table. |
 | Accounts | Supabase Auth, JWT (ES256) | Password sign-in and role claims in `app_metadata`, which only the service-role key can write; the API verifies tokens against the project's JWKS. |
 | Registry | Solidity 0.8.28, Hardhat 3, Base Sepolia testnet | `ProofSkillRegistry` holds commitments, issuers, and status. Hardhat runs a local chain for development; the deployment uses a testnet only, never a mainnet. Contract: [`0xFB11…D136`](https://sepolia.basescan.org/address/0xFB11769EBD22fe1Ac40391227e6526ccf077D136). |
-| AI matching | Gemini API (`gemini-embedding-001`, `gemini-3.1-flash-lite` judge) | Embeddings shortlist skill-requirement pairs, and a language-model judge decides each requirement and writes the reason, because similarity alone misses negations and related-but-different technologies. The judge was chosen on a locked gold set ([evaluation](docs/evidence/matching-eval/README.md)). |
+| AI matching | Gemini API (`gemini-embedding-001`, `gemini-3.1-flash-lite` judge) | Embeddings shortlist skill-requirement pairs, and a language-model judge decides each requirement and writes the reason, because similarity alone misses negations and related-but-different technologies. The judge was chosen on a locked gold set. |
 | Hosting | Vercel (`sin1`) | Hosts both the web app and the API as a Python function on the Hobby plan, which needs no card. |
 | Tooling | pnpm 12.18.0, uv 0.13.7 | Package managers for the Node and Python parts, with lockfiles. |
 
@@ -116,11 +114,7 @@ cd web; pnpm lint; pnpm build; cd ..
 
 The API tests need the database and a running chain. They use the separate `proofskill_test` database and empty it before every test.
 
-Deployment to Vercel, Supabase, and Base Sepolia is described in [CLAUDE.md](CLAUDE.md) (Testing and Build) and [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
-
-## Documentation
-
-[PRD](docs/PRD.md) · [Architecture](docs/ARCHITECTURE.md) · [Design](docs/DESIGN.md) · [Test evidence TC-01 to TC-16](docs/evidence/README.md)
+Deployment to Vercel, Supabase, and Base Sepolia is described in [CLAUDE.md](CLAUDE.md) (Testing and Build).
 
 ---
 
